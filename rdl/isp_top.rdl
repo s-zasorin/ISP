@@ -1,0 +1,237 @@
+addrmap CSR_ISP {
+  name = "Memory map ISP";
+  default regwidth = 32;
+
+  reg ISP_CTRL {
+    name = "Регистр упраления";
+    field {
+      name = "Включение/выключение блока";
+      desc = "0: Блок выключен<br>
+              1: Блок включен<br>";
+      hw = rw;
+      sw = rw;
+    } EN[0:0];
+
+    field {
+      name = "Валидность данных для обработки";
+      desc = "0: Данные не валидны<br>
+              1: Данные валидны";
+      hw = rw;
+      sw = rw;
+    } VLD[1:1];
+
+    field {
+      name = "Готовность блока принимать новые данные";
+      desc = "0: Не готов<br>
+              1: Готово<br>";
+      hw = w;
+      sw = r;
+    } READY[2:2];
+
+    field {
+      name = "Горизонтальная синхронизация";
+      hw = r;
+      sw = rw;
+    } HS[3:3];
+
+    field {
+      name = "Вертикальная синхронизация";
+      hw = r;
+      sw = rw;
+    } VS[4:4];
+
+  } ISP_CTRL @0x0;
+
+  reg ISP_LINE_WEIGHT_0 {
+    name = "Регистр весов первой линии ядра свертки";
+    field {
+      name = "Вес W_0_0";
+      hw = r;
+      sw = rw;
+    } W_0[5:0];
+
+    field {
+      name = "Вес W_0_1";
+      hw = r;
+      sw = rw;
+    } W_1[11:6];
+
+    field {
+      name = "Вес W_0_2";
+      hw = r;
+      sw = rw;
+    } W_2[17:12];
+
+    field {
+      name = "Вес W_0_3";
+      hw = r;
+      sw = rw;
+    } W_3[23:18];
+
+    field {
+      name = "Вес W_0_4";
+      hw = r;
+      sw = rw;
+    } W_4[29:24];
+  } ISP_LINE_WEIGHT_0 @0x4;
+
+  reg ISP_LINE_WEIGHT_1 {
+    name = "Регистр весов второй линии ядра свертки";
+    field {
+      name = "Вес W_1_0";
+      hw = r;
+      sw = rw;
+    } W_0[5:0];
+
+    field {
+      name = "Вес W_1_1";
+      hw = r;
+      sw = rw;
+    } W_1[11:6];
+
+    field {
+      name = "Вес W_1_2";
+      hw = r;
+      sw = rw;
+    } W_2[17:12];
+
+    field {
+      name = "Вес W_1_3";
+      hw = r;
+      sw = rw;
+    } W_3[23:18];
+
+    field {
+      name = "Вес W_1_4";
+      hw = r;
+      sw = rw;
+    } W_4[29:24];
+  } ISP_LINE_WEIGHT_1 @0x8;
+
+  reg ISP_LINE_WEIGHT_2 {
+    name = "Регистр весов третьей линии ядра свертки";
+    field {
+      name = "Вес W_2_0";
+      hw = r;
+      sw = rw;
+    } W_0[5:0];
+
+    field {
+      name = "Вес W_2_1";
+      hw = r;
+      sw = rw;
+    } W_1[11:6];
+
+    field {
+      name = "Вес W_2_2";
+      hw = r;
+      sw = rw;
+    } W_2[17:12];
+
+    field {
+      name = "Вес W_2_3";
+      hw = r;
+      sw = rw;
+    } W_3[23:18];
+
+    field {
+      name = "Вес W_2_4";
+      hw = r;
+      sw = rw;
+    } W_4[29:24];
+  } ISP_LINE_WEIGHT_2 @0xC;
+
+  reg ISP_LINE_WEIGHT_3 {
+    name = "Регистр весов четвертой линии ядра свертки";
+    field {
+      name = "Вес W_3_0";
+      hw = r;
+      sw = rw;
+    } W_0[5:0];
+
+    field {
+      name = "Вес W_3_1";
+      hw = r;
+      sw = rw;
+    } W_1[11:6];
+
+    field {
+      name = "Вес W_3_2";
+      hw = r;
+      sw = rw;
+    } W_2[17:12];
+
+    field {
+      name = "Вес W_3_3";
+      hw = r;
+      sw = rw;
+    } W_3[23:18];
+
+    field {
+      name = "Вес W_3_4";
+      hw = r;
+      sw = rw;
+    } W_4[29:24];
+  } ISP_LINE_WEIGHT_3 @0x10;
+
+  reg ISP_LINE_WEIGHT_4 {
+    name = "Регистр весов четвертой линии ядра свертки";
+    field {
+      name = "Вес W_4_0";
+      hw = r;
+      sw = rw;
+    } W_0[5:0];
+
+    field {
+      name = "Вес W_4_1";
+      hw = r;
+      sw = rw;
+    } W_1[11:6];
+
+    field {
+      name = "Вес W_4_2";
+      hw = r;
+      sw = rw;
+    } W_2[17:12];
+
+    field {
+      name = "Вес W_4_3";
+      hw = r;
+      sw = rw;
+    } W_3[23:18];
+
+    field {
+      name = "Вес W_4_4";
+      hw = r;
+      sw = rw;
+    } W_4[29:24];
+  } ISP_LINE_WEIGHT_4 @0x14;
+
+  reg ISP_PIXELS {
+    name = "Регистр входных данных RGB";
+    field {
+      name = "Red pixel";
+      hw = r;
+      sw = rw;
+    } RED[7:0];
+
+    field {
+      name = "Green pixel";
+      hw = r;
+      sw = rw;
+    } GREEN[15:8];
+
+    field {
+      name = "Blue pixel";
+      hw = r;
+      sw = rw;
+    } BLUE[23:16];
+
+    field {
+      name = "Treshold";
+      hw = r;
+      sw = rw;
+    } TRESHOLD[31:24];
+
+  } ISP_PIXELS @0x18;
+};
