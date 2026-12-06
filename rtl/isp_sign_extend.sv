@@ -11,8 +11,10 @@ localparam DELTA_WIDTH = TGT_WIDTH - SRC_WIDTH;
 
 generate
   if (DELTA_WIDTH > 0) begin
+    assign tgt_o = {{DELTA_WIDTH{src_i[SRC_WIDTH-1]}, src_i}};
   end
   else begin
+    assign tgt_o = src_i;
   end
 endgenerate
 

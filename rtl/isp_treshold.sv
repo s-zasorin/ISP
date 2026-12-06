@@ -1,14 +1,25 @@
 module isp_treshold #(
-  parameter TRESHOLD_WIDTH = -1
-  parameter CONV_SUM_WIDTH = -1
+  parameter PIXEL_WIDTH = -1
+  parameter CONV_WIDTH  = -1
 )
 (
-  input logic [TRESHOLD_WIDTH -1:0] treshold_i,
-  input logic [CONV_SUM_WIDTH -1:0] value_i   ,
+  input logic                    clk_i     ,
+  input logic                    aresetn_i ,
+  input logic                    init_i    ,
+  input logic [PIXEL_WIDTH -1:0] treshold_i,
+  input logic [CONV_WIDTH  -1:0] value_i   ,
 
-  output logic                      level_o
+  output logic                   level_o
 );
 
-assign level_o = value_i > CONV_SUM_WIDTH'(treshold_i);
+logic [PIXEL_WIDTH -1:0] treshold_ff;
+
+always_ff @(posedge clk_i or negedge aresetn_i)
+  if (~aresetn_i)
+    treshold_ff <= PIXEL_WIDTH'(0);
+  else if (init_i)
+    treshold_ff <= treshold_i;
+
+assign level_o = value_i > CONV_WIDTH'(treshold_ff);
 
 endmodule: isp_treshold

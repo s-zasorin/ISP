@@ -16,16 +16,30 @@ package CSR_ISP_pkg;
 
     typedef struct {
         logic next;
-    } CSR_ISP__ISP_CTRL__READY__in_t;
+    } CSR_ISP__ISP_CTRL__S_READY__in_t;
 
     typedef struct {
         CSR_ISP__ISP_CTRL__EN__in_t EN;
         CSR_ISP__ISP_CTRL__VLD__in_t VLD;
-        CSR_ISP__ISP_CTRL__READY__in_t READY;
+        CSR_ISP__ISP_CTRL__S_READY__in_t S_READY;
     } CSR_ISP__ISP_CTRL__in_t;
 
     typedef struct {
+        logic next;
+    } CSR_ISP__ISP_RESULT__LEVEL__in_t;
+
+    typedef struct {
+        logic next;
+    } CSR_ISP__ISP_RESULT__LEVEL_VLD__in_t;
+
+    typedef struct {
+        CSR_ISP__ISP_RESULT__LEVEL__in_t LEVEL;
+        CSR_ISP__ISP_RESULT__LEVEL_VLD__in_t LEVEL_VLD;
+    } CSR_ISP__ISP_RESULT__in_t;
+
+    typedef struct {
         CSR_ISP__ISP_CTRL__in_t ISP_CTRL;
+        CSR_ISP__ISP_RESULT__in_t ISP_RESULT;
     } CSR_ISP__in_t;
 
     typedef struct {
@@ -37,8 +51,23 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_CTRL__VLD__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_CTRL__M_READY__out_t;
+
+    typedef struct {
+        logic value;
+    } CSR_ISP__ISP_CTRL__HS__out_t;
+
+    typedef struct {
+        logic value;
+    } CSR_ISP__ISP_CTRL__VS__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_CTRL__EN__out_t EN;
         CSR_ISP__ISP_CTRL__VLD__out_t VLD;
+        CSR_ISP__ISP_CTRL__M_READY__out_t M_READY;
+        CSR_ISP__ISP_CTRL__HS__out_t HS;
+        CSR_ISP__ISP_CTRL__VS__out_t VS;
     } CSR_ISP__ISP_CTRL__out_t;
 
     typedef struct {
@@ -62,11 +91,16 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_LINE_WEIGHT_0__W_4__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_LINE_WEIGHT_0__LINE_VALID__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_LINE_WEIGHT_0__W_0__out_t W_0;
         CSR_ISP__ISP_LINE_WEIGHT_0__W_1__out_t W_1;
         CSR_ISP__ISP_LINE_WEIGHT_0__W_2__out_t W_2;
         CSR_ISP__ISP_LINE_WEIGHT_0__W_3__out_t W_3;
         CSR_ISP__ISP_LINE_WEIGHT_0__W_4__out_t W_4;
+        CSR_ISP__ISP_LINE_WEIGHT_0__LINE_VALID__out_t LINE_VALID;
     } CSR_ISP__ISP_LINE_WEIGHT_0__out_t;
 
     typedef struct {
@@ -90,11 +124,16 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_LINE_WEIGHT_1__W_4__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_LINE_WEIGHT_1__LINE_VALID__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_LINE_WEIGHT_1__W_0__out_t W_0;
         CSR_ISP__ISP_LINE_WEIGHT_1__W_1__out_t W_1;
         CSR_ISP__ISP_LINE_WEIGHT_1__W_2__out_t W_2;
         CSR_ISP__ISP_LINE_WEIGHT_1__W_3__out_t W_3;
         CSR_ISP__ISP_LINE_WEIGHT_1__W_4__out_t W_4;
+        CSR_ISP__ISP_LINE_WEIGHT_1__LINE_VALID__out_t LINE_VALID;
     } CSR_ISP__ISP_LINE_WEIGHT_1__out_t;
 
     typedef struct {
@@ -118,11 +157,16 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_LINE_WEIGHT_2__W_4__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_LINE_WEIGHT_2__LINE_VALID__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_LINE_WEIGHT_2__W_0__out_t W_0;
         CSR_ISP__ISP_LINE_WEIGHT_2__W_1__out_t W_1;
         CSR_ISP__ISP_LINE_WEIGHT_2__W_2__out_t W_2;
         CSR_ISP__ISP_LINE_WEIGHT_2__W_3__out_t W_3;
         CSR_ISP__ISP_LINE_WEIGHT_2__W_4__out_t W_4;
+        CSR_ISP__ISP_LINE_WEIGHT_2__LINE_VALID__out_t LINE_VALID;
     } CSR_ISP__ISP_LINE_WEIGHT_2__out_t;
 
     typedef struct {
@@ -146,11 +190,16 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_LINE_WEIGHT_3__W_4__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_LINE_WEIGHT_3__LINE_VALID__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_LINE_WEIGHT_3__W_0__out_t W_0;
         CSR_ISP__ISP_LINE_WEIGHT_3__W_1__out_t W_1;
         CSR_ISP__ISP_LINE_WEIGHT_3__W_2__out_t W_2;
         CSR_ISP__ISP_LINE_WEIGHT_3__W_3__out_t W_3;
         CSR_ISP__ISP_LINE_WEIGHT_3__W_4__out_t W_4;
+        CSR_ISP__ISP_LINE_WEIGHT_3__LINE_VALID__out_t LINE_VALID;
     } CSR_ISP__ISP_LINE_WEIGHT_3__out_t;
 
     typedef struct {
@@ -174,11 +223,16 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_LINE_WEIGHT_4__W_4__out_t;
 
     typedef struct {
+        logic value;
+    } CSR_ISP__ISP_LINE_WEIGHT_4__LINE_VALID__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_LINE_WEIGHT_4__W_0__out_t W_0;
         CSR_ISP__ISP_LINE_WEIGHT_4__W_1__out_t W_1;
         CSR_ISP__ISP_LINE_WEIGHT_4__W_2__out_t W_2;
         CSR_ISP__ISP_LINE_WEIGHT_4__W_3__out_t W_3;
         CSR_ISP__ISP_LINE_WEIGHT_4__W_4__out_t W_4;
+        CSR_ISP__ISP_LINE_WEIGHT_4__LINE_VALID__out_t LINE_VALID;
     } CSR_ISP__ISP_LINE_WEIGHT_4__out_t;
 
     typedef struct {
@@ -194,10 +248,28 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_PIXELS__BLUE__out_t;
 
     typedef struct {
+        logic [7:0] value;
+    } CSR_ISP__ISP_PIXELS__TRESHOLD__out_t;
+
+    typedef struct {
         CSR_ISP__ISP_PIXELS__RED__out_t RED;
         CSR_ISP__ISP_PIXELS__GREEN__out_t GREEN;
         CSR_ISP__ISP_PIXELS__BLUE__out_t BLUE;
+        CSR_ISP__ISP_PIXELS__TRESHOLD__out_t TRESHOLD;
     } CSR_ISP__ISP_PIXELS__out_t;
+
+    typedef struct {
+        logic value;
+    } CSR_ISP__ISP_RESULT__LEVEL__out_t;
+
+    typedef struct {
+        logic value;
+    } CSR_ISP__ISP_RESULT__LEVEL_VLD__out_t;
+
+    typedef struct {
+        CSR_ISP__ISP_RESULT__LEVEL__out_t LEVEL;
+        CSR_ISP__ISP_RESULT__LEVEL_VLD__out_t LEVEL_VLD;
+    } CSR_ISP__ISP_RESULT__out_t;
 
     typedef struct {
         CSR_ISP__ISP_CTRL__out_t ISP_CTRL;
@@ -207,5 +279,6 @@ package CSR_ISP_pkg;
         CSR_ISP__ISP_LINE_WEIGHT_3__out_t ISP_LINE_WEIGHT_3;
         CSR_ISP__ISP_LINE_WEIGHT_4__out_t ISP_LINE_WEIGHT_4;
         CSR_ISP__ISP_PIXELS__out_t ISP_PIXELS;
+        CSR_ISP__ISP_RESULT__out_t ISP_RESULT;
     } CSR_ISP__out_t;
 endpackage

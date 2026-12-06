@@ -1,18 +1,21 @@
 module isp_line_buffer #(
-  parameter type struct_t = logic, 
+  parameter type struct_t = logic,
   parameter      DEPTH    = 10)(
   input  logic     clk_i     ,
   input  logic     arstn_i   ,
+  input  logic     restart_i ,
 
   // Slave interface
   input  logic     s_tvalid_i,
   output logic     s_tready_o,
-  input  struct_t  s_tdata_i , 
+  input  struct_t  s_tdata_i ,
 
 // Master interface
   output logic     m_tvalid_o,
   input  logic     m_tready_i,
-  output struct_t  m_tdata_o
+  output struct_t  m_tdata_o ,
+
+  output logic     full_o
 );
 
   localparam WIDTH_PTR = $clog2(DEPTH);
@@ -31,7 +34,7 @@ module isp_line_buffer #(
 
   logic               push             ;
   logic               pop              ;
-  struct_t            ram [DEPTH]      ;
+  struct_t            ram [DEPTH -1:0] ;
 
   assign empty       = equal_ptrs & same_circle;
   assign full        = equal_ptrs & ~same_circle;
@@ -64,6 +67,10 @@ module isp_line_buffer #(
       rd_ptr <= '0;
       rd_ptr_odd_circle <= 1'b0;
     end
+    else if (restart_i) begin
+      rd_ptr <= '0;
+      rd_ptr_odd_circle <= 1'b0;
+    end
     else if (pop)
     begin
       if (rd_ptr == MAX_PTR) begin
@@ -80,5 +87,6 @@ module isp_line_buffer #(
       ram [wr_ptr] <= s_tdata_i;
 
   assign m_tdata_o = ram [rd_ptr];
+  assign full_o    = full;
 
 endmodule: isp_line_buffer
