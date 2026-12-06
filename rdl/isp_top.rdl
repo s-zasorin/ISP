@@ -26,19 +26,27 @@ addrmap CSR_ISP {
               1: Готово<br>";
       hw = w;
       sw = r;
-    } READY[2:2];
+    } S_READY[2:2];
+
+    field {
+      name = "Сигнал готовности забирать данные у блока";
+      desc = "0: Софт не готов<br>
+              1: Софт готов";
+      hw = r;
+      sw = rw;
+    } M_READY[3:3];
 
     field {
       name = "Горизонтальная синхронизация";
       hw = r;
       sw = rw;
-    } HS[3:3];
+    } HS[4:4];
 
     field {
       name = "Вертикальная синхронизация";
       hw = r;
       sw = rw;
-    } VS[4:4];
+    } VS[5:5];
 
   } ISP_CTRL @0x0;
 
@@ -73,6 +81,13 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } W_4[29:24];
+
+    field {
+      name = "Валидность 0-ой линии весов";
+      hw = r;
+      sw = rw;
+    } LINE_VALID[30:30];
+
   } ISP_LINE_WEIGHT_0 @0x4;
 
   reg ISP_LINE_WEIGHT_1 {
@@ -106,6 +121,13 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } W_4[29:24];
+
+    field {
+      name = "Валидность 1-ой линии весов";
+      hw = r;
+      sw = rw;
+    } LINE_VALID[30:30];
+
   } ISP_LINE_WEIGHT_1 @0x8;
 
   reg ISP_LINE_WEIGHT_2 {
@@ -139,6 +161,12 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } W_4[29:24];
+
+    field {
+      name = "Валидность 2-ой линии весов";
+      hw = r;
+      sw = rw;
+    } LINE_VALID[30:30];
   } ISP_LINE_WEIGHT_2 @0xC;
 
   reg ISP_LINE_WEIGHT_3 {
@@ -172,6 +200,13 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } W_4[29:24];
+
+    field {
+      name = "Валидность 3-ой линии весов";
+      hw = r;
+      sw = rw;
+    } LINE_VALID[30:30];
+
   } ISP_LINE_WEIGHT_3 @0x10;
 
   reg ISP_LINE_WEIGHT_4 {
@@ -205,6 +240,13 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } W_4[29:24];
+
+    field {
+      name = "Валидность 4-ой линии весов";
+      hw = r;
+      sw = rw;
+    } LINE_VALID[30:30];
+
   } ISP_LINE_WEIGHT_4 @0x14;
 
   reg ISP_PIXELS {
@@ -234,4 +276,19 @@ addrmap CSR_ISP {
     } TRESHOLD[31:24];
 
   } ISP_PIXELS @0x18;
+
+  reg ISP_RESULT {
+    name = "Результат свертки";
+    field {
+      name = "Логический уровень";
+      hw = rw;
+      sw = rw;
+    } LEVEL[0:0];
+
+    field {
+      name = "Валидность результата";
+      hw = rw;
+      sw = rw;
+    } LEVEL_VLD[1:1];
+  } ISP_RESULT @0x1C;
 };
