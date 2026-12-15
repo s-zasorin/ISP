@@ -4,7 +4,7 @@ module isp_top #(
   parameter  IMAGE_WIDTH     = 256          ,
   parameter  PIXEL_WIDTH     = 8            ,
   parameter  WEIGHT_WIDTH    = 8            ,
-  localparam RGB_WIDTH       = PIXEL_WIDTH * 3;
+  localparam RGB_WIDTH       = PIXEL_WIDTH * 3
 ) (
   input  logic                     px_clk_i  ,
   input  logic                     aresetn_i ,
@@ -177,7 +177,7 @@ module isp_top #(
 
         .m_tvalid_o(line_buf_valid_out[line_buf_idx]),
         .m_tready_i(line_buf_ready_in [line_buf_idx]),
-        .m_tdata_o (line_buf_pixels   [line_buf_idx]),
+        .m_tdata_o (line_buf_pixels   [line_buf_idx])
       );
 
       assign line_buff_hs[line_buf_idx] = line_buf_pixels[line_buf_idx][0];
@@ -187,6 +187,7 @@ module isp_top #(
   // Shift registers
   generate
     for (genvar conv_idx = 0; conv_idx < CONV_SIZE; ++conv_idx) begin
+      localparam int unsigned idx = read_counters[conv_idx];
       logic [PIXEL_WIDTH -1:0] select_pixel;
       logic                    select_valid;
       logic                    select_ready;

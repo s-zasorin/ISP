@@ -1,5 +1,5 @@
 module isp_treshold #(
-  parameter PIXEL_WIDTH = -1
+  parameter PIXEL_WIDTH = -1,
   parameter CONV_WIDTH  = -1
 )
 (

@@ -1,5 +1,5 @@
 module isp_hs_counter #(
-  parameter  LIMIT     = -1
+  parameter  LIMIT     = -1,
   localparam CNT_WIDTH = $clog2(LIMIT)
 )
 (
