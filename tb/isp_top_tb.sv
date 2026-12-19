@@ -5,8 +5,8 @@ module isp_top_tb();
   localparam PIXEL_WIDTH     = 8            ;
   localparam WEIGHT_WIDTH    = 8            ;
 
-  localparam int unsigned IMAGE_WIDTH  = 740;
-  localparam int unsigned IMAGE_HEIGHT = 414;
+  localparam int unsigned IMAGE_WIDTH  = 8;
+  localparam int unsigned IMAGE_HEIGHT = 8;
   localparam int unsigned IMAGE_SIZE   = IMAGE_WIDTH * IMAGE_HEIGHT;
   localparam int unsigned WORD_WIDTH   = PIXEL_WIDTH * 3 + 1;
 
@@ -29,6 +29,7 @@ module isp_top_tb();
   logic [PIXEL_WIDTH  -1:0] treshold;
   logic [WEIGHT_WIDTH -1:0] weights [CONV_SIZE -1:0][CONV_SIZE -1:0];
 
+  integer in_idx;
   initial begin
     weights[0][0] <= 'hff;
     weights[0][1] <= 'hff;
@@ -42,10 +43,10 @@ module isp_top_tb();
   end
 
   initial begin
-    $readmemh("convert_r.hex" , red_mem  );
-    $readmemh("convert_g.hex" , green_mem);
-    $readmemh("convert_b.hex" , blue_mem );
-    $readmemh("convert_hs.hex", hs_mem   );
+    $readmemh("../image/input_hex/convert_r.hex" , red_mem  );
+    $readmemh("../image/input_hex/convert_g.hex" , green_mem);
+    $readmemh("../image/input_hex/convert_b.hex" , blue_mem );
+    $readmemh("../image/input_hex/convert_hs.hex", hs_mem   );
   end
 
   initial begin
@@ -110,7 +111,7 @@ module isp_top_tb();
 
   initial begin
       out_cnt = 0;
-      fd = $fopen("result.txt", "w");
+      fd = $fopen("../image/output_img/result.txt", "w");
       if (fd == 0) begin
           $display("[TB] ОШИБКА: не могу открыть result.txt для записи");
           $finish;
@@ -119,7 +120,7 @@ module isp_top_tb();
   end
 
   always @(posedge px_clk_i) begin
-      if (!aresetn) begin
+      if (~aresetn_i) begin
           m_tready <= 1'b0;
       end else begin
           m_tready <= 1'b1;   // всегда готовы принять
@@ -139,7 +140,7 @@ module isp_top_tb();
       $display("=========================================");
       $display("[TB] Входных пикселей : %0d", in_idx);
       $display("[TB] Выходных битов   : %0d", out_cnt);
-      $display("[TB] Файл              : out_bits.txt");
+      $display("[TB] Файл             : result.txt");
       if (in_idx == IMAGE_SIZE)
           $display("[TB] Вход подан полностью");
       else

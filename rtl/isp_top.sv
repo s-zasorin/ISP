@@ -42,6 +42,7 @@ module isp_top #(
   logic [PIXEL_WIDTH       :0]  line_buf_input_data;
   logic [LINE_BUFFER_NUM -1:0]  line_buf_valid_in;
   logic [LINE_BUFFER_NUM -1:0]  line_buf_valid_out;
+  logic [LINE_BUFFER_NUM -1:0]  line_buf_ready_out;
   logic [PIXEL_WIDTH       :0]  line_buf_pixels [LINE_BUFFER_NUM -1:0];
   logic [LINE_BUFFER_NUM -1:0]  line_buf_hs;
   logic [LINE_BUFFER_NUM -1:0]  line_buf_ready_in;
@@ -52,6 +53,7 @@ module isp_top #(
 
   // Shift register signals
   logic [CONV_SIZE       -1:0]  shift_reg_valid_out;
+  logic [CONV_SIZE       -1:0]  shift_ready_up_out;
   // Output FIFO signals
   logic                         output_fifo_ready_in;
 
@@ -86,6 +88,7 @@ module isp_top #(
   );
 
   assign s_tready_o = rgb_input_ready && ~init_state;
+  assign rgb_output_ready = |line_buf_ready_out;
 
   assign red   = rgb_input_data[24:17];
   assign green = rgb_input_data[16:9];
@@ -100,7 +103,9 @@ module isp_top #(
     .gray_o (grayscale)
   );
 
-  isp_shift_reg_we i_we (
+  isp_shift_reg_we #(
+    .REG_DEPTH(CONV_SIZE)
+  ) i_we (
     .clk_i     (px_clk_i   ),
     .aresetn_i (aresetn_i  ),
     .init_i    (init_state ),
@@ -149,6 +154,7 @@ module isp_top #(
 
     .conv_start_i   (conv_start_en   ),
     .recover_en_i   (recover_en      ),
+    .vs_i           (),
 
     .state_conv_o   (conv_start_state),
     .state_init_o   (init_state      ),
@@ -159,9 +165,19 @@ module isp_top #(
   generate
     for (genvar line_buf_idx = 0; line_buf_idx < LINE_BUFFER_NUM; ++line_buf_idx) begin
       logic restart_en;
+      logic select_dn_ready_in;
 
-      assign line_buf_valid_in = rgb_input_valid & line_buf_we[line_buf_idx];
-      assign restart_en        = recover_state && (line_buf_idx == line_buf_recover_idx);
+      assign line_buf_valid_in[line_buf_idx] = rgb_input_valid & line_buf_we[line_buf_idx];
+      assign restart_en                      = recover_state && (line_buf_idx == line_buf_recover_idx);
+
+      always_comb begin
+        select_dn_ready_in = 1'b0;
+        for (int unsigned conv_idx = 0; conv_idx < CONV_SIZE; ++conv_idx) begin
+          if (read_counters[conv_idx] == LINE_IDX_WIDTH'(line_buf_idx)) begin
+            select_dn_ready_in = shift_ready_up_out[conv_idx];
+          end
+        end
+      end
 
       isp_line_buffer #(
         .struct_t(logic[PIXEL_WIDTH:0]),
@@ -171,12 +187,12 @@ module isp_top #(
         .arstn_i   (aresetn_i                       ),
         .restart_i (restart_en                      ),
 
-        .s_tvalid_i(line_buf_valid_in               ),
-        .s_tready_o(                                ),
+        .s_tvalid_i(line_buf_valid_in [line_buf_idx]),
+        .s_tready_o(line_buf_ready_out[line_buf_idx]),
         .s_tdata_i (line_buf_input_data             ),
 
         .m_tvalid_o(line_buf_valid_out[line_buf_idx]),
-        .m_tready_i(line_buf_ready_in [line_buf_idx]),
+        .m_tready_i(select_dn_ready_in              ),
         .m_tdata_o (line_buf_pixels   [line_buf_idx])
       );
 
@@ -187,14 +203,19 @@ module isp_top #(
   // Shift registers
   generate
     for (genvar conv_idx = 0; conv_idx < CONV_SIZE; ++conv_idx) begin
-      localparam int unsigned idx = read_counters[conv_idx];
       logic [PIXEL_WIDTH -1:0] select_pixel;
       logic                    select_valid;
-      logic                    select_ready;
 
-      assign line_buf_ready_in[read_counters[conv_idx]] = select_ready;
-      assign select_pixel = line_buf_pixels   [read_counters[conv_idx]][PIXEL_WIDTH:1];
-      assign select_valid = line_buf_valid_out[read_counters[conv_idx]];
+      always_comb begin
+        select_valid = 1'b0;
+        select_pixel = PIXEL_WIDTH'(0);
+        for (int unsigned line_buf_idx = 0; line_buf_idx < LINE_BUFFER_NUM; ++line_buf_idx) begin
+          if (read_counters[conv_idx] == LINE_IDX_WIDTH'(line_buf_idx)) begin
+            select_pixel = line_buf_pixels   [line_buf_idx][PIXEL_WIDTH:1];
+            select_valid = line_buf_valid_out[line_buf_idx];
+          end
+        end
+      end
 
       isp_pixel_shift_reg #(
         .REG_DEPTH  (CONV_SIZE  ),
@@ -205,7 +226,7 @@ module isp_top #(
 
         .pixel_i     (select_pixel                 ),
         .s_tvalid_i  (select_valid                 ),
-        .s_tready_o  (select_ready                 ),
+        .s_tready_o  (shift_ready_up_out [conv_idx]),
 
         .m_tvalid_o  (shift_reg_valid_out[conv_idx]),
         .m_tready_i  (output_fifo_ready_in         ),
@@ -215,13 +236,15 @@ module isp_top #(
   endgenerate
 
   isp_conv_matrix #(
-    .PIXEL_WIDTH(PIXEL_WIDTH),
-    .CONV_SIZE  (CONV_SIZE  )
+    .PIXEL_WIDTH (PIXEL_WIDTH ),
+    .CONV_SIZE   (CONV_SIZE   ),
+    .WEIGHT_WIDTH(WEIGHT_WIDTH)
   ) i_conv_matrix (
-    .clk_i  (px_clk_i   ),
-    .init_i (init_state ),
-    .pixel_i(pixel_lines),
-    .conv_o (conv_value )
+    .clk_i              (px_clk_i   ),
+    .init_i             (init_state ),
+    .pixel_i            (pixel_lines),
+    .conv_core_weights_i(weights_i  ),
+    .conv_o             (conv_value )
   );
 
   isp_treshold #(

@@ -1,5 +1,6 @@
 module isp_node #(
   parameter  PIXEL_WIDTH  = -1,
+  parameter  WEIGHT_WIDTH = -1,
   localparam MULT_WIDTH   = 2 * PIXEL_WIDTH
 )
 (

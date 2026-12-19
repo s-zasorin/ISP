@@ -43,7 +43,7 @@ compile:
 run: compile
 	@echo "[MAKE] Запуск симуляции..."
 	cd $(XRUN_DIR) && xrun -R \
-		-xmlibdirname ./xcelium.d \
+		-xmlibdirname ./xcelium.d -gui \
 		-l $(RUN_LOG)
 
 # Очистка

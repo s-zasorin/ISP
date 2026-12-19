@@ -29,7 +29,7 @@ always_ff @(posedge clk_i or negedge aresetn_i)
   else if (m_handshake)
     valid_shift_reg <= {REG_DEPTH{1'b0}};
   else if (s_handshake)
-    valid_shift_reg <= {valid_shift_reg[REG_DEPTH -2:0], 1'b1}
+    valid_shift_reg <= {valid_shift_reg[REG_DEPTH -2:0], 1'b1};
 
 always_ff @(posedge clk_i)
   if (s_handshake)

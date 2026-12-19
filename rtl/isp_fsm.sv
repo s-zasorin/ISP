@@ -4,6 +4,7 @@ module isp_fsm (
 
   input  logic conv_start_i,
   input  logic recover_en_i,
+  input  logic vs_i        ,
 
   output logic state_conv_o,
   output logic state_init_o,
@@ -23,7 +24,7 @@ module isp_fsm (
 
   always_ff @(posedge clk_i or negedge aresetn_i)
     if (~aresetn_i)
-      state_ff <= 3'b0;
+      state_ff <= IDLE;
     else
       state_ff <= next;
 

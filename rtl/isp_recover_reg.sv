@@ -1,6 +1,6 @@
 module isp_recover_reg #(
-  parameter  WIDTH = -1,
-  localparam MAX_NUM = (WIDTH << 1) - 1;
+  parameter  WIDTH   = -1,
+  localparam MAX_NUM = (WIDTH << 1) - 1
 )
 (
   input  logic              clk_i    ,

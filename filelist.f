@@ -1,0 +1,16 @@
+/home/Stepan/ISP_2/ISP/rtl/isp_conv_matrix.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_fifo.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_dual_port_ram.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_fsm.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_grayscale.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_hs_counter.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_line_buffer.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_node.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_pixel_shift_reg.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_read_counters.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_recover_reg.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_reset_sync.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_shift_reg_we.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_top.sv
+/home/Stepan/ISP_2/ISP/rtl/isp_treshold.sv
+/home/Stepan/ISP_2/ISP/tb/isp_top_tb.sv
