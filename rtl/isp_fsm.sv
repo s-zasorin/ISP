@@ -1,10 +1,11 @@
 module isp_fsm (
-  input  logic clk_i       ,
-  input  logic aresetn_i   ,
+  input  logic clk_i        ,
+  input  logic aresetn_i    ,
 
-  input  logic conv_start_i,
-  input  logic recover_en_i,
-  input  logic vs_i        ,
+  input  logic conv_start_i ,
+  input  logic recover_en_i ,
+  input  logic work_enable_i,
+  input  logic vs_i         ,
 
   output logic state_conv_o,
   output logic state_init_o,
@@ -32,12 +33,12 @@ module isp_fsm (
     next = state_ff;
 
     case (state_ff)
-      IDLE:                        next = INIT   ;
-      INIT:                        next = FILL   ;
-      FILL: if      (conv_start_i) next = CONV   ;
-      CONV: if      (recover_en_i) next = RECOVER;
-            else if (vs_i        ) next = IDLE   ;
-      RECOVER:                     next = CONV   ;
+      IDLE:                         next = INIT   ;
+      INIT: if      (work_enable_i) next = FILL   ;
+      FILL: if      (conv_start_i ) next = CONV   ;
+      CONV: if      (recover_en_i ) next = RECOVER;
+            else if (vs_i         ) next = IDLE   ;
+      RECOVER:                      next = CONV   ;
     endcase
   end
 

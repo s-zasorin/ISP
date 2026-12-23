@@ -2,8 +2,7 @@ module isp_csr_wrapper #(
   parameter APB_ADDR_WIDTH = -1,
   parameter APB_DATA_WIDTH = -1,
   parameter PIXEL_WIDTH    = -1,
-  parameter CONV_HEIGHT    = -1,
-  parameter CONV_WIDTH     = -1,
+  parameter CONV_SIZE      = -1,
   parameter WEIGHT_WIDTH   = -1
 )
 (

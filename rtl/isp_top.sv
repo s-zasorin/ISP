@@ -3,23 +3,23 @@ module isp_top #(
   parameter  LINE_BUFFER_NUM = CONV_SIZE + 1,
   parameter  IMAGE_WIDTH     = 256          ,
   parameter  PIXEL_WIDTH     = 8            ,
-  parameter  WEIGHT_WIDTH    = 8            ,
   parameter  TRESHOLD_WIDTH  = 16           ,
   localparam RGB_WIDTH       = PIXEL_WIDTH * 3 + 2
 ) (
-  input  logic                           px_clk_i  ,
-  input  logic                           aresetn_i ,
+  input  logic                              px_clk_i  ,
+  input  logic                              aresetn_i ,
 
-  input  logic [RGB_WIDTH -1:0]          s_tdata_i ,
-  input  logic                           s_tvalid_i,
-  output logic                           s_tready_o,
+  input  logic        [RGB_WIDTH      -1:0] s_tdata_i ,
+  input  logic                              s_tvalid_i,
+  output logic                              s_tready_o,
 
-  output logic                           m_tdata_o ,
-  output logic                           m_tvalid_o,
-  input  logic                           m_tready_i,
+  output logic                              m_tdata_o ,
+  output logic                              m_tvalid_o,
+  input  logic                              m_tready_i,
 
   input  logic        [TRESHOLD_WIDTH -1:0] treshold_i,
-  input  logic signed [WEIGHT_WIDTH   -1:0] weights_i [CONV_SIZE -1:0][CONV_SIZE -1:0]
+  input  logic                              work_enable_i,
+  input  logic signed [PIXEL_WIDTH    -1:0] weights_i [CONV_SIZE -1:0][CONV_SIZE -1:0]
 );
 
   localparam SELECT_WIDTH   = LINE_BUFFER_NUM - CONV_SIZE + 1;
@@ -63,9 +63,9 @@ module isp_top #(
   logic                         output_fifo_ready_in;
 
   // Convolution Matrix Signals
-  logic        [PIXEL_WIDTH     -1:0]  pixel_lines [CONV_SIZE -1:0][CONV_SIZE -1:0];
-  logic signed [MULT_WIDTH      -1:0]  conv_value;
-  logic                                level;
+  logic        [PIXEL_WIDTH -1:0]  pixel_lines [CONV_SIZE -1:0][CONV_SIZE -1:0];
+  logic signed [MULT_WIDTH  -1:0]  conv_value;
+  logic                            level;
 
   // FSM Signals
   logic                         conv_start_state;
@@ -161,6 +161,7 @@ module isp_top #(
     .conv_start_i   (conv_start_en   ),
     .recover_en_i   (recover_en      ),
     .vs_i           (vs              ),
+    .work_enable_i  (work_enable_i   ),
 
     .state_conv_o   (conv_start_state),
     .state_init_o   (init_state      ),
@@ -275,7 +276,7 @@ module isp_top #(
   isp_conv_matrix #(
     .PIXEL_WIDTH (PIXEL_WIDTH ),
     .CONV_SIZE   (CONV_SIZE   ),
-    .WEIGHT_WIDTH(WEIGHT_WIDTH)
+    .WEIGHT_WIDTH(PIXEL_WIDTH )
   ) i_conv_matrix (
     .clk_i              (px_clk_i   ),
     .init_i             (init_state ),
