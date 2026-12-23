@@ -5,15 +5,17 @@ module isp_top_tb();
   localparam PIXEL_WIDTH     = 8            ;
   localparam WEIGHT_WIDTH    = 8            ;
 
-  localparam int unsigned IMAGE_WIDTH  = 8;
-  localparam int unsigned IMAGE_HEIGHT = 8;
-  localparam int unsigned IMAGE_SIZE   = IMAGE_WIDTH * IMAGE_HEIGHT;
-  localparam int unsigned WORD_WIDTH   = PIXEL_WIDTH * 3 + 1;
+  localparam int unsigned IMAGE_WIDTH    = 740;
+  localparam int unsigned IMAGE_HEIGHT   = 414;
+  localparam int unsigned IMAGE_SIZE     = IMAGE_WIDTH * IMAGE_HEIGHT;
+  localparam int unsigned WORD_WIDTH     = PIXEL_WIDTH * 3 + 2;
+  localparam int unsigned TRESHOLD_WIDTH = 16;
 
   logic [PIXEL_WIDTH -1:0] red_mem   [IMAGE_SIZE -1:0];
   logic [PIXEL_WIDTH -1:0] green_mem [IMAGE_SIZE -1:0];
   logic [PIXEL_WIDTH -1:0] blue_mem  [IMAGE_SIZE -1:0];
   logic                    hs_mem    [IMAGE_SIZE -1:0];
+  logic                    vs_mem    [IMAGE_SIZE -1:0];
 
   logic px_clk_i;
   logic aresetn_i;
@@ -26,8 +28,8 @@ module isp_top_tb();
   logic                     m_tvalid;
   logic                     m_tready;
 
-  logic [PIXEL_WIDTH  -1:0] treshold;
-  logic [WEIGHT_WIDTH -1:0] weights [CONV_SIZE -1:0][CONV_SIZE -1:0];
+  logic        [TRESHOLD_WIDTH-1:0] treshold;
+  logic signed [WEIGHT_WIDTH  -1:0] weights [CONV_SIZE -1:0][CONV_SIZE -1:0];
 
   integer in_idx;
   initial begin
@@ -43,10 +45,11 @@ module isp_top_tb();
   end
 
   initial begin
-    $readmemh("../image/input_hex/convert_r.hex" , red_mem  );
-    $readmemh("../image/input_hex/convert_g.hex" , green_mem);
-    $readmemh("../image/input_hex/convert_b.hex" , blue_mem );
-    $readmemh("../image/input_hex/convert_hs.hex", hs_mem   );
+    $readmemh("convert_r.mem" , red_mem  );
+    $readmemh("convert_g.mem" , green_mem);
+    $readmemh("convert_b.mem" , blue_mem );
+    $readmemh("convert_hs.mem", hs_mem   );
+    $readmemh("convert_vs.mem", vs_mem   );
   end
 
   initial begin
@@ -62,7 +65,8 @@ module isp_top_tb();
     .LINE_BUFFER_NUM(LINE_BUFFER_NUM),
     .IMAGE_WIDTH    (IMAGE_WIDTH    ),
     .PIXEL_WIDTH    (PIXEL_WIDTH    ),
-    .WEIGHT_WIDTH   (WEIGHT_WIDTH   )
+    .WEIGHT_WIDTH   (WEIGHT_WIDTH   ),
+    .TRESHOLD_WIDTH (TRESHOLD_WIDTH )
   ) DUT (
     .px_clk_i  (px_clk_i ),
     .aresetn_i (aresetn_i),
@@ -84,16 +88,15 @@ module isp_top_tb();
     s_tvalid  <= 1'b0;
     s_tdata   <= WORD_WIDTH'(0);
     m_tready  <= 1'b0;
-    treshold  <= 8'd100;
+    treshold  <= 'd10;
     in_idx    <= 0;
     @(posedge px_clk_i);
     aresetn_i <= 1'b1;
     repeat (2) @(posedge px_clk_i);
 
     while (in_idx < IMAGE_SIZE) begin
-      @(posedge px_clk_i);
       // {R, G, B, HS} — HS в младшем бите
-      s_tdata  <= {red_mem[in_idx], green_mem[in_idx], blue_mem[in_idx], hs_mem[in_idx]};
+      s_tdata  <= {red_mem[in_idx], green_mem[in_idx], blue_mem[in_idx], hs_mem[in_idx], vs_mem[in_idx]};
       s_tvalid <= 1'b1;
 
       // ждём handshake
@@ -101,6 +104,7 @@ module isp_top_tb();
 
       in_idx <= in_idx + 1;
     end
+    s_tvalid <= 1'b0;
   end
 
   // ------------------------------------------------------------------
@@ -111,19 +115,19 @@ module isp_top_tb();
 
   initial begin
       out_cnt = 0;
-      fd = $fopen("../image/output_img/result.txt", "w");
+      fd = $fopen("result.txt", "w");
       if (fd == 0) begin
-          $display("[TB] ОШИБКА: не могу открыть result.txt для записи");
+          $display("[TB] Don't find output file for result");
           $finish;
       end
-      $display("[TB] Файл result.txt открыт для записи");
+      $display("[TB] Output file has been opened for write");
   end
 
   always @(posedge px_clk_i) begin
       if (~aresetn_i) begin
           m_tready <= 1'b0;
       end else begin
-          m_tready <= 1'b1;   // всегда готовы принять
+          m_tready <= (out_cnt < IMAGE_SIZE);   // всегда готовы принять
           if (m_tvalid && m_tready) begin
               out_cnt <= out_cnt + 1;
               // пишем бит как символ '0' или '1' + перевод строки
@@ -133,7 +137,7 @@ module isp_top_tb();
   end
 
   // ------------------------------------------------------------------
-  // Итог
+  // �?тог
   // ------------------------------------------------------------------
   final begin
       $fclose(fd);
@@ -146,5 +150,7 @@ module isp_top_tb();
       else
           $display("[TB] ВХОД ПОДАН НЕ ПОЛНОСТЬЮ");
       $display("=========================================");
+      if (out_cnt == IMAGE_SIZE)
+        $finish();
   end
 endmodule: isp_top_tb

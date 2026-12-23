@@ -29,4 +29,6 @@ generate
   end: g_rd_cnt
 endgenerate
 
+assign rd_cnt_o = rd_cnt_ff;
+
 endmodule: isp_read_counters

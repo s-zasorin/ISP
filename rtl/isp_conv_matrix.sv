@@ -5,17 +5,17 @@ module isp_conv_matrix #(
   localparam CONV_VALUE_WIDTH = PIXEL_WIDTH << 1
 )
 (
-  input  logic                         clk_i                                               ,
-  input  logic                         init_i                                              ,
-  input  logic [PIXEL_WIDTH      -1:0] pixel_i             [CONV_SIZE -1:0][CONV_SIZE -1:0],
-  input  logic [WEIGHT_WIDTH     -1:0] conv_core_weights_i [CONV_SIZE -1:0][CONV_SIZE -1:0],
-  output logic [CONV_VALUE_WIDTH -1:0] conv_o
+  input  logic                                clk_i                                               ,
+  input  logic                                init_i                                              ,
+  input  logic        [PIXEL_WIDTH      -1:0] pixel_i             [CONV_SIZE -1:0][CONV_SIZE -1:0],
+  input  logic signed [WEIGHT_WIDTH     -1:0] conv_core_weights_i [CONV_SIZE -1:0][CONV_SIZE -1:0],
+  output logic signed [CONV_VALUE_WIDTH -1:0] conv_o
 );
 
 localparam NODE_NUM = CONV_SIZE*CONV_SIZE;
 
-logic [CONV_VALUE_WIDTH -1:0] node_mult [CONV_SIZE -1:0][CONV_SIZE -1:0];
-logic [CONV_VALUE_WIDTH -1:0] sum_rows  [CONV_SIZE -1:0];
+logic signed [CONV_VALUE_WIDTH -1:0] node_mult [CONV_SIZE -1:0][CONV_SIZE -1:0];
+logic signed [CONV_VALUE_WIDTH -1:0] sum_rows  [CONV_SIZE -1:0];
 
 generate
   for (genvar height_idx = 0; height_idx < CONV_SIZE; ++height_idx) begin
@@ -40,7 +40,7 @@ generate
     always_comb begin
       sum_rows[height_idx] = '0;
       for (int unsigned width_idx = 0; width_idx < CONV_SIZE; ++width_idx) begin
-        sum_rows[height_idx] += node_mult[height_idx][width_idx];
+        sum_rows[height_idx] += $signed(node_mult[height_idx][width_idx]);
       end
     end
   end
@@ -49,7 +49,7 @@ endgenerate
 always_comb begin
   conv_o = '0;
   for (int unsigned height_idx = 0; height_idx < CONV_SIZE; ++height_idx) begin
-    conv_o += sum_rows[height_idx];
+    conv_o += $signed(sum_rows[height_idx]);
   end
 end
 
