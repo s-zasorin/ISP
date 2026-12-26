@@ -30,6 +30,7 @@ module isp_top_tb();
 
   logic        [TRESHOLD_WIDTH-1:0] treshold;
   logic signed [WEIGHT_WIDTH  -1:0] weights [CONV_SIZE -1:0][CONV_SIZE -1:0];
+  logic                             work_enable_i;
 
   integer in_idx;
   initial begin
@@ -62,38 +63,40 @@ module isp_top_tb();
 
   isp_top #(
     .CONV_SIZE      (CONV_SIZE      ),
-    .LINE_BUFFER_NUM(LINE_BUFFER_NUM),
     .IMAGE_WIDTH    (IMAGE_WIDTH    ),
     .PIXEL_WIDTH    (PIXEL_WIDTH    ),
     .WEIGHT_WIDTH   (WEIGHT_WIDTH   ),
     .TRESHOLD_WIDTH (TRESHOLD_WIDTH )
   ) DUT (
-    .px_clk_i  (px_clk_i ),
-    .aresetn_i (aresetn_i),
+    .px_clk_i     (px_clk_i     ),
+    .aresetn_i    (aresetn_i    ),
 
-    .s_tdata_i (s_tdata  ),
-    .s_tvalid_i(s_tvalid ),
-    .s_tready_o(s_tready ),
+    .s_tdata_i    (s_tdata      ),
+    .s_tvalid_i   (s_tvalid     ),
+    .s_tready_o   (s_tready     ),
 
-    .m_tdata_o (m_tdata  ),
-    .m_tvalid_o(m_tvalid ),
-    .m_tready_i(m_tready ),
+    .m_tdata_o    (m_tdata      ),
+    .m_tvalid_o   (m_tvalid     ),
+    .m_tready_i   (m_tready     ),
 
-    .treshold_i(treshold ),
-    .weights_i (weights  )
+    .treshold_i   (treshold     ),
+    .weights_i    (weights      ),
+    .work_enable_i(work_enable_i)
   );
 
   initial begin
     aresetn_i <= 1'b0;
     s_tvalid  <= 1'b0;
+    work_enable_i <= 1'b0;
     s_tdata   <= WORD_WIDTH'(0);
     m_tready  <= 1'b0;
-    treshold  <= 'd10;
+    treshold  <= 'd0;
     in_idx    <= 0;
     @(posedge px_clk_i);
     aresetn_i <= 1'b1;
     repeat (2) @(posedge px_clk_i);
-
+    work_enable_i <= 1'b1;
+    @(posedge px_clk_i);
     while (in_idx < IMAGE_SIZE) begin
       // {R, G, B, HS} — HS в младшем бите
       s_tdata  <= {red_mem[in_idx], green_mem[in_idx], blue_mem[in_idx], hs_mem[in_idx], vs_mem[in_idx]};

@@ -25,12 +25,14 @@ module isp_top #(
   localparam SELECT_WIDTH   = LINE_BUFFER_NUM - CONV_SIZE + 1;
   localparam LINE_IDX_WIDTH = $clog2(LINE_BUFFER_NUM);
   localparam MULT_WIDTH     = PIXEL_WIDTH << 1;
+  localparam RECOVER_NUM    = CONV_SIZE - 1;
 
   // Input FIFO signals
   logic [RGB_WIDTH -1:0]        rgb_input_data;
   logic                         rgb_input_valid;
   logic                         rgb_output_ready;
   logic                         hs;
+  logic                         hs_edge;
   logic                         vs;
   logic [PIXEL_WIDTH     -1:0]  red;
   logic [PIXEL_WIDTH     -1:0]  green;
@@ -47,7 +49,6 @@ module isp_top #(
   logic [LINE_BUFFER_NUM -1:0]  line_buf_ready_out;
   logic [PIXEL_WIDTH       :0]  line_buf_pixels [LINE_BUFFER_NUM -1:0];
   logic [LINE_BUFFER_NUM -1:0]  line_buf_ready_in;
-  logic [LINE_IDX_WIDTH  -1:0]  line_buf_recover_idx;
   logic [LINE_BUFFER_NUM -1:0]  line_buff_hs;
   logic [LINE_BUFFER_NUM -1:0]  line_buff_full;
   logic [CONV_SIZE       -1:0]  line_buff_vld_conv_size;
@@ -57,7 +58,6 @@ module isp_top #(
   // Shift register signals
   logic [CONV_SIZE       -1:0]  shift_reg_valid_out;
   logic [CONV_SIZE       -1:0]  shift_ready_up_out;
-  logic [CONV_SIZE       -1:0]  shift_reg_hs_out;
 
   // Output FIFO signals
   logic                         output_fifo_ready_in;
@@ -95,13 +95,20 @@ module isp_top #(
   );
 
   assign s_tready_o       = rgb_input_ready && ~init_state;
-  assign rgb_output_ready = |(line_buf_ready_out);
+  assign rgb_output_ready = |(line_buf_ready_out & line_buf_we);
 
   assign red   = rgb_input_data[25:18];
   assign green = rgb_input_data[17:10];
   assign blue  = rgb_input_data[9:2];
   assign hs    = rgb_input_data[1];
   assign vs    = rgb_input_data[0];
+
+  isp_edge_detector i_edge_detector (
+    .clk_i    (px_clk_i ),
+    .aresetn_i(aresetn_i),
+    .event_i  (hs       ),
+    .edge_o   (hs_edge  )
+  );
 
   isp_grayscale i_grayscale (
     .red_i  (red      ),
@@ -117,21 +124,11 @@ module isp_top #(
     .clk_i     (px_clk_i   ),
     .aresetn_i (aresetn_i  ),
     .init_i    (init_state ),
-    .shift_en_i(hs         ),
+    .shift_en_i(hs_edge    ),
     .reg_o     (line_buf_we)
   );
 
-  assign line_buf_input_data = {grayscale, hs};
-
-  isp_recover_reg #(
-    .WIDTH(LINE_IDX_WIDTH)
-  ) i_recover_reg (
-    .clk_i        (px_clk_i            ),
-    .aresetn_i    (aresetn_i           ),
-    .incr_en_i    (recover_state       ),
-    .init_i       (init_state          ),
-    .recover_idx_o(line_buf_recover_idx)
-  );
+  assign line_buf_input_data = {grayscale, hs_edge};
 
   isp_read_counters #(
     .PORT_IN (LINE_BUFFER_NUM),
@@ -148,11 +145,11 @@ module isp_top #(
   always_ff @(posedge px_clk_i or negedge aresetn_i)
     if (~aresetn_i)
       conv_lines_filled <= CONV_SIZE'(0);
-    else if (hs)
+    else if (hs_edge)
       conv_lines_filled <= {conv_lines_filled[CONV_SIZE-2:0], 1'b1};
 
   assign conv_start_en = &conv_lines_filled;
-  assign recover_en    = &shift_reg_hs_out;
+  assign recover_en    = conv_start_en & hs_edge;
 
   isp_fsm i_fsm (
     .clk_i          (px_clk_i        ),
@@ -171,12 +168,17 @@ module isp_top #(
 
   generate
     for (genvar line_buf_idx = 0; line_buf_idx < LINE_BUFFER_NUM; ++line_buf_idx) begin: g_line_buffers
-      logic restart_en;
-      logic select_dn_ready_in;
-      logic ready_conv_state;
+      logic                    restart_en        ;
+      logic                    select_dn_ready_in;
+      logic                    ready_conv_state  ;
+      logic [RECOVER_NUM -1:0] recover_idx_match ;
+
+      for (genvar recover_idx = 0; recover_idx < RECOVER_NUM; ++recover_idx) begin
+        assign recover_idx_match[recover_idx] = (read_counters[recover_idx] == LINE_IDX_WIDTH'(line_buf_idx));
+      end
 
       assign line_buf_valid_in[line_buf_idx] = rgb_input_valid & line_buf_we[line_buf_idx];
-      assign restart_en                      = recover_state && (line_buf_idx == line_buf_recover_idx);
+      assign restart_en                      = recover_state && |recover_idx_match;
 
       always_comb begin
         select_dn_ready_in = 1'b0;
@@ -195,7 +197,7 @@ module isp_top #(
       ) i_line_buf (
         .clk_i     (px_clk_i                        ),
         .arstn_i   (aresetn_i                       ),
-        .restart_i (restart_en                      ),
+        .restart_i (1'b0                            ),
 
         .s_tvalid_i(line_buf_valid_in [line_buf_idx]),
         .s_tready_o(line_buf_ready_out[line_buf_idx]),
@@ -263,13 +265,6 @@ module isp_top #(
         .hs_o        (hs_out                          )
       );
 
-      always_ff @(posedge px_clk_i or negedge aresetn_i)
-        if (~aresetn_i)
-          shift_reg_hs_out[conv_idx] <= 1'b0;
-        else if (&shift_reg_hs_out)
-          shift_reg_hs_out[conv_idx] <= 1'b0;
-        else if (hs_out)
-          shift_reg_hs_out[conv_idx] <= 1'b1;
     end: g_shift_regs
   endgenerate
 
