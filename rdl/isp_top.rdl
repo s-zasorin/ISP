@@ -16,7 +16,7 @@ addrmap CSR_ISP {
       name = "Валидность данных для обработки";
       desc = "0: Данные не валидны<br>
               1: Данные валидны";
-      hw = rw;
+      hw = r;
       sw = rw;
     } VLD[1:1];
 
@@ -268,14 +268,22 @@ addrmap CSR_ISP {
       hw = r;
       sw = rw;
     } BLUE[23:16];
+  } ISP_PIXELS @0x18;
 
+  reg ISP_TRESHOLD {
+    name = "Пороговое значение";
     field {
-      name = "Treshold";
+      name = "treshold";
       hw = r;
       sw = rw;
-    } TRESHOLD[31:24];
+    } TRESHOLD[31:16];
 
-  } ISP_PIXELS @0x18;
+    field {
+      name = "treshold valid";
+      hw = r;
+      sw = rw;
+    } TRESHOLD_VLD[0:0];
+  } ISP_TRESHOLD @0x1C;
 
   reg ISP_RESULT {
     name = "Результат свертки";
@@ -290,5 +298,5 @@ addrmap CSR_ISP {
       hw = rw;
       sw = rw;
     } LEVEL_VLD[1:1];
-  } ISP_RESULT @0x1C;
+  } ISP_RESULT @0x20;
 };
