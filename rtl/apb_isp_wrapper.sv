@@ -1,12 +1,11 @@
 module apb_isp_wrapper #(
-  parameter APB_ADDR_WIDTH  = -1,
-  parameter APB_DATA_WIDTH  = -1,
-  parameter PIXEL_WIDTH     = -1,
-  parameter LINE_BUFFER_NUM = -1,
-  parameter IMAGE_WIDTH     = -1,
-  parameter TRESHOLD_WIDTH  = -1,
-  parameter WEIGHT_WIDTH    = -1,
-  parameter CONV_SIZE       = -1
+  parameter  APB_ADDR_WIDTH  = -1,
+  parameter  APB_DATA_WIDTH  = -1,
+  parameter  PIXEL_WIDTH     = -1,
+  parameter  IMAGE_WIDTH     = -1,
+  parameter  TRESHOLD_WIDTH  = -1,
+  parameter  WEIGHT_WIDTH    = -1,
+  parameter  CONV_SIZE       = -1
 )
 (
   input  logic                       px_clk_i       ,
@@ -65,7 +64,7 @@ isp_csr_wrapper #(
   .treshold_o         (treshold          ),
   .hs_o               (hs                ),
   .vs_o               (vs                ),
-  .valid_o            (s_tvalid          ),
+  .rgb_valid_o        (s_tvalid          ),
   .m_ready_o          (m_tready          ),
   .conv_weights_o     (weights           ),
   .level_i            (output_level      ),
@@ -83,10 +82,8 @@ isp_csr_wrapper #(
 
 isp_top #(
   .PIXEL_WIDTH    (PIXEL_WIDTH    ),
-  .LINE_BUFFER_NUM(LINE_BUFFER_NUM),
   .CONV_SIZE      (CONV_SIZE      ),
   .IMAGE_WIDTH    (IMAGE_WIDTH    ),
-  .WEIGHT_WIDTH   (WEIGHT_WIDTH   ),
   .TRESHOLD_WIDTH (TRESHOLD_WIDTH )
 ) i_isp (
   .px_clk_i     (px_clk_i   ),

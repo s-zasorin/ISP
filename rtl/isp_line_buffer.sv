@@ -18,9 +18,9 @@ module isp_line_buffer #(
   output logic     full_o
 );
 
-  localparam WIDTH_PTR = $clog2(DEPTH);
-  localparam MAX_PTR   = WIDTH_PTR' (DEPTH - 1);
-
+  localparam WIDTH_PTR  = $clog2(DEPTH);
+  localparam MAX_PTR    = WIDTH_PTR'(DEPTH - 1);
+  localparam DATA_WIDTH = $bits(struct_t);
 
   logic [WIDTH_PTR:0] wr_ptr           ;
   logic [WIDTH_PTR:0] rd_ptr           ;
@@ -81,12 +81,19 @@ module isp_line_buffer #(
         rd_ptr <= rd_ptr + 1'b1;
     end
 
+  isp_dual_port_ram #(
+    .DATA_WIDTH(DATA_WIDTH),
+    .RAM_DEPTH (DEPTH     )
+  ) i_ram (
+    .clk_i    (clk_i    ),
+    .wr_addr_i(wr_ptr   ),
+    .data_i   (s_tdata_i),
+    .wr_en_i  (push     ),
+    .rd_en_i  (pop      ),
+    .rd_addr_i(rd_ptr   ),
+    .data_o   (m_tdata_o)
+  );
 
-  always_ff @ (posedge clk_i)
-    if (push)
-      ram [wr_ptr] <= s_tdata_i;
-
-  assign m_tdata_o = ram [rd_ptr];
   assign full_o    = full;
 
 endmodule: isp_line_buffer

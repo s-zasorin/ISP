@@ -3,7 +3,8 @@ module isp_csr_wrapper #(
   parameter APB_DATA_WIDTH = -1,
   parameter PIXEL_WIDTH    = -1,
   parameter CONV_SIZE      = -1,
-  parameter WEIGHT_WIDTH   = -1
+  parameter WEIGHT_WIDTH   = -1,
+  parameter TRESHOLD_WIDTH = -1
 )
 (
   // System interface
@@ -25,15 +26,18 @@ module isp_csr_wrapper #(
   output logic [PIXEL_WIDTH    -1:0] green_o            ,
   output logic [PIXEL_WIDTH    -1:0] blue_o             ,
   output logic                       work_enable_o      ,
-  output logic [PIXEL_WIDTH    -1:0] treshold_o         ,
-  output logic                       valid_o            ,
-  output logic [CONV_HEIGHT -1:0]    line_weight_valid_o,
+  output logic [TRESHOLD_WIDTH -1:0] treshold_o         ,
+  output logic                       rgb_valid_o        ,
+  output logic [CONV_HEIGHT    -1:0] line_weight_valid_o,
   output logic [PIXEL_WIDTH    -1:0] conv_weights_o [CONV_HEIGHT -1:0][CONV_WIDTH -1:0]
 );
 
 CSR_ISP_pkg::CSR_ISP__in_t  isp_hwif_in;
 CSR_ISP_pkg::CSR_ISP__out_t isp_hwif_out;
 logic [PIXEL_WIDTH    -1:0] conv_weights_extned [CONV_HEIGHT -1:0][CONV_WIDTH -1:0];
+logic [TRESHOLD_WIDTH -1:0] treshold;
+logic [TRESHOLD_WIDTH -1:0] shadow_treshold;
+logic                       treshold_vld;
 
 isp_reset_sync i_rst_sync (
   .clk_i    (clk_i    ),
@@ -61,12 +65,12 @@ CSR_ISP i_regblock (
 );
 
 // HW read, SW write
-assign work_enable = isp_hwif_out.ISP_CTRL.EN.value;
-assign valid_rgb   = isp_hwif_out.ISP_CTRL_VLD.value;
-assign red         = isp_hwif_out.ISP_PIXELS.RED.value;
-assign green       = isp_hwif_out.ISP_PIXELS.GREEN.value;
-assign blue        = isp_hwif_out.ISP_PIXELS.BLUE.value;
-assign treshold    = isp_hwif_out.ISP_PIXELS.TRESHOLD.value;
+assign work_enable_o = isp_hwif_out.ISP_CTRL.EN.value;
+assign rgb_valid_o   = isp_hwif_out.ISP_CTRL_VLD.value;
+assign red_o         = isp_hwif_out.ISP_PIXELS.RED.value;
+assign green_o       = isp_hwif_out.ISP_PIXELS.GREEN.value;
+assign blue_o        = isp_hwif_out.ISP_PIXELS.BLUE.value;
+assign treshold_o    = isp_hwif_out.ISP_TRESHOLD.TRESHOLD.value;
 
 generate
   // Line 0

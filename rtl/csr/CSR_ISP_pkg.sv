@@ -4,7 +4,7 @@
 package CSR_ISP_pkg;
 
     localparam CSR_ISP_DATA_WIDTH = 32;
-    localparam CSR_ISP_MIN_ADDR_WIDTH = 5;
+    localparam CSR_ISP_MIN_ADDR_WIDTH = 6;
 
     typedef struct {
         logic next;
@@ -12,15 +12,10 @@ package CSR_ISP_pkg;
 
     typedef struct {
         logic next;
-    } CSR_ISP__ISP_CTRL__VLD__in_t;
-
-    typedef struct {
-        logic next;
     } CSR_ISP__ISP_CTRL__S_READY__in_t;
 
     typedef struct {
         CSR_ISP__ISP_CTRL__EN__in_t EN;
-        CSR_ISP__ISP_CTRL__VLD__in_t VLD;
         CSR_ISP__ISP_CTRL__S_READY__in_t S_READY;
     } CSR_ISP__ISP_CTRL__in_t;
 
@@ -248,15 +243,23 @@ package CSR_ISP_pkg;
     } CSR_ISP__ISP_PIXELS__BLUE__out_t;
 
     typedef struct {
-        logic [7:0] value;
-    } CSR_ISP__ISP_PIXELS__TRESHOLD__out_t;
-
-    typedef struct {
         CSR_ISP__ISP_PIXELS__RED__out_t RED;
         CSR_ISP__ISP_PIXELS__GREEN__out_t GREEN;
         CSR_ISP__ISP_PIXELS__BLUE__out_t BLUE;
-        CSR_ISP__ISP_PIXELS__TRESHOLD__out_t TRESHOLD;
     } CSR_ISP__ISP_PIXELS__out_t;
+
+    typedef struct {
+        logic value;
+    } CSR_ISP__ISP_TRESHOLD__TRESHOLD_VLD__out_t;
+
+    typedef struct {
+        logic [15:0] value;
+    } CSR_ISP__ISP_TRESHOLD__TRESHOLD__out_t;
+
+    typedef struct {
+        CSR_ISP__ISP_TRESHOLD__TRESHOLD_VLD__out_t TRESHOLD_VLD;
+        CSR_ISP__ISP_TRESHOLD__TRESHOLD__out_t TRESHOLD;
+    } CSR_ISP__ISP_TRESHOLD__out_t;
 
     typedef struct {
         logic value;
@@ -279,6 +282,7 @@ package CSR_ISP_pkg;
         CSR_ISP__ISP_LINE_WEIGHT_3__out_t ISP_LINE_WEIGHT_3;
         CSR_ISP__ISP_LINE_WEIGHT_4__out_t ISP_LINE_WEIGHT_4;
         CSR_ISP__ISP_PIXELS__out_t ISP_PIXELS;
+        CSR_ISP__ISP_TRESHOLD__out_t ISP_TRESHOLD;
         CSR_ISP__ISP_RESULT__out_t ISP_RESULT;
     } CSR_ISP__out_t;
 endpackage

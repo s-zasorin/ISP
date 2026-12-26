@@ -5,14 +5,7 @@ module CSR_ISP (
         input wire clk,
         input wire rst,
 
-        input wire s_apb_psel,
-        input wire s_apb_penable,
-        input wire s_apb_pwrite,
-        input wire [4:0] s_apb_paddr,
-        input wire [31:0] s_apb_pwdata,
-        output logic s_apb_pready,
-        output logic [31:0] s_apb_prdata,
-        output logic s_apb_pslverr,
+        apb3_intf.slave s_apb,
 
         input CSR_ISP_pkg::CSR_ISP__in_t hwif_in,
         output CSR_ISP_pkg::CSR_ISP__out_t hwif_out
@@ -23,7 +16,7 @@ module CSR_ISP (
     //--------------------------------------------------------------------------
     logic cpuif_req;
     logic cpuif_req_is_wr;
-    logic [4:0] cpuif_addr;
+    logic [5:0] cpuif_addr;
     logic [31:0] cpuif_wr_data;
     logic [31:0] cpuif_wr_biten;
     logic cpuif_req_stall_wr;
@@ -47,12 +40,12 @@ module CSR_ISP (
             cpuif_wr_data <= '0;
         end else begin
             if(~is_active) begin
-                if(s_apb_psel) begin
+                if(s_apb.PSEL) begin
                     is_active <= '1;
                     cpuif_req <= '1;
-                    cpuif_req_is_wr <= s_apb_pwrite;
-                    cpuif_addr <= {s_apb_paddr[4:2], 2'b0};
-                    cpuif_wr_data <= s_apb_pwdata;
+                    cpuif_req_is_wr <= s_apb.PWRITE;
+                    cpuif_addr <= {s_apb.PADDR[5:2], 2'b0};
+                    cpuif_wr_data <= s_apb.PWDATA;
                 end
             end else begin
                 cpuif_req <= '0;
@@ -65,9 +58,9 @@ module CSR_ISP (
     assign cpuif_wr_biten = '1;
 
     // Response
-    assign s_apb_pready = cpuif_rd_ack | cpuif_wr_ack;
-    assign s_apb_prdata = cpuif_rd_data;
-    assign s_apb_pslverr = cpuif_rd_err | cpuif_wr_err;
+    assign s_apb.PREADY = cpuif_rd_ack | cpuif_wr_ack;
+    assign s_apb.PRDATA = cpuif_rd_data;
+    assign s_apb.PSLVERR = cpuif_rd_err | cpuif_wr_err;
 
     logic cpuif_req_masked;
 
@@ -89,6 +82,7 @@ module CSR_ISP (
         logic ISP_LINE_WEIGHT_3;
         logic ISP_LINE_WEIGHT_4;
         logic ISP_PIXELS;
+        logic ISP_TRESHOLD;
         logic ISP_RESULT;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
@@ -98,14 +92,15 @@ module CSR_ISP (
     logic [31:0] decoded_wr_biten;
 
     always_comb begin
-        decoded_reg_strb.ISP_CTRL = cpuif_req_masked & (cpuif_addr == 5'h0);
-        decoded_reg_strb.ISP_LINE_WEIGHT_0 = cpuif_req_masked & (cpuif_addr == 5'h4);
-        decoded_reg_strb.ISP_LINE_WEIGHT_1 = cpuif_req_masked & (cpuif_addr == 5'h8);
-        decoded_reg_strb.ISP_LINE_WEIGHT_2 = cpuif_req_masked & (cpuif_addr == 5'hc);
-        decoded_reg_strb.ISP_LINE_WEIGHT_3 = cpuif_req_masked & (cpuif_addr == 5'h10);
-        decoded_reg_strb.ISP_LINE_WEIGHT_4 = cpuif_req_masked & (cpuif_addr == 5'h14);
-        decoded_reg_strb.ISP_PIXELS = cpuif_req_masked & (cpuif_addr == 5'h18);
-        decoded_reg_strb.ISP_RESULT = cpuif_req_masked & (cpuif_addr == 5'h1c);
+        decoded_reg_strb.ISP_CTRL = cpuif_req_masked & (cpuif_addr == 6'h0);
+        decoded_reg_strb.ISP_LINE_WEIGHT_0 = cpuif_req_masked & (cpuif_addr == 6'h4);
+        decoded_reg_strb.ISP_LINE_WEIGHT_1 = cpuif_req_masked & (cpuif_addr == 6'h8);
+        decoded_reg_strb.ISP_LINE_WEIGHT_2 = cpuif_req_masked & (cpuif_addr == 6'hc);
+        decoded_reg_strb.ISP_LINE_WEIGHT_3 = cpuif_req_masked & (cpuif_addr == 6'h10);
+        decoded_reg_strb.ISP_LINE_WEIGHT_4 = cpuif_req_masked & (cpuif_addr == 6'h14);
+        decoded_reg_strb.ISP_PIXELS = cpuif_req_masked & (cpuif_addr == 6'h18);
+        decoded_reg_strb.ISP_TRESHOLD = cpuif_req_masked & (cpuif_addr == 6'h1c);
+        decoded_reg_strb.ISP_RESULT = cpuif_req_masked & (cpuif_addr == 6'h20);
     end
 
     // Pass down signals to next stage
@@ -283,11 +278,17 @@ module CSR_ISP (
                 logic [7:0] next;
                 logic load_next;
             } BLUE;
+        } ISP_PIXELS;
+        struct {
             struct {
-                logic [7:0] next;
+                logic next;
+                logic load_next;
+            } TRESHOLD_VLD;
+            struct {
+                logic [15:0] next;
                 logic load_next;
             } TRESHOLD;
-        } ISP_PIXELS;
+        } ISP_TRESHOLD;
         struct {
             struct {
                 logic next;
@@ -429,10 +430,15 @@ module CSR_ISP (
             struct {
                 logic [7:0] value;
             } BLUE;
-            struct {
-                logic [7:0] value;
-            } TRESHOLD;
         } ISP_PIXELS;
+        struct {
+            struct {
+                logic value;
+            } TRESHOLD_VLD;
+            struct {
+                logic [15:0] value;
+            } TRESHOLD;
+        } ISP_TRESHOLD;
         struct {
             struct {
                 logic value;
@@ -475,9 +481,6 @@ module CSR_ISP (
         load_next_c = '0;
         if(decoded_reg_strb.ISP_CTRL && decoded_req_is_wr) begin // SW write
             next_c = (field_storage.ISP_CTRL.VLD.value & ~decoded_wr_biten[1:1]) | (decoded_wr_data[1:1] & decoded_wr_biten[1:1]);
-            load_next_c = '1;
-        end else begin // HW Write
-            next_c = hwif_in.ISP_CTRL.VLD.next;
             load_next_c = '1;
         end
         field_combo.ISP_CTRL.VLD.next = next_c;
@@ -1210,26 +1213,46 @@ module CSR_ISP (
         end
     end
     assign hwif_out.ISP_PIXELS.BLUE.value = field_storage.ISP_PIXELS.BLUE.value;
-    // Field: CSR_ISP.ISP_PIXELS.TRESHOLD
+    // Field: CSR_ISP.ISP_TRESHOLD.TRESHOLD_VLD
     always_comb begin
-        automatic logic [7:0] next_c;
+        automatic logic [0:0] next_c;
         automatic logic load_next_c;
-        next_c = field_storage.ISP_PIXELS.TRESHOLD.value;
+        next_c = field_storage.ISP_TRESHOLD.TRESHOLD_VLD.value;
         load_next_c = '0;
-        if(decoded_reg_strb.ISP_PIXELS && decoded_req_is_wr) begin // SW write
-            next_c = (field_storage.ISP_PIXELS.TRESHOLD.value & ~decoded_wr_biten[31:24]) | (decoded_wr_data[31:24] & decoded_wr_biten[31:24]);
+        if(decoded_reg_strb.ISP_TRESHOLD && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ISP_TRESHOLD.TRESHOLD_VLD.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
             load_next_c = '1;
         end
-        field_combo.ISP_PIXELS.TRESHOLD.next = next_c;
-        field_combo.ISP_PIXELS.TRESHOLD.load_next = load_next_c;
+        field_combo.ISP_TRESHOLD.TRESHOLD_VLD.next = next_c;
+        field_combo.ISP_TRESHOLD.TRESHOLD_VLD.load_next = load_next_c;
     end
 
     always_ff @(posedge clk) begin
-        if(field_combo.ISP_PIXELS.TRESHOLD.load_next) begin
-            field_storage.ISP_PIXELS.TRESHOLD.value <= field_combo.ISP_PIXELS.TRESHOLD.next;
+        if(field_combo.ISP_TRESHOLD.TRESHOLD_VLD.load_next) begin
+            field_storage.ISP_TRESHOLD.TRESHOLD_VLD.value <= field_combo.ISP_TRESHOLD.TRESHOLD_VLD.next;
         end
     end
-    assign hwif_out.ISP_PIXELS.TRESHOLD.value = field_storage.ISP_PIXELS.TRESHOLD.value;
+    assign hwif_out.ISP_TRESHOLD.TRESHOLD_VLD.value = field_storage.ISP_TRESHOLD.TRESHOLD_VLD.value;
+    // Field: CSR_ISP.ISP_TRESHOLD.TRESHOLD
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.ISP_TRESHOLD.TRESHOLD.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.ISP_TRESHOLD && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ISP_TRESHOLD.TRESHOLD.value & ~decoded_wr_biten[31:16]) | (decoded_wr_data[31:16] & decoded_wr_biten[31:16]);
+            load_next_c = '1;
+        end
+        field_combo.ISP_TRESHOLD.TRESHOLD.next = next_c;
+        field_combo.ISP_TRESHOLD.TRESHOLD.load_next = load_next_c;
+    end
+
+    always_ff @(posedge clk) begin
+        if(field_combo.ISP_TRESHOLD.TRESHOLD.load_next) begin
+            field_storage.ISP_TRESHOLD.TRESHOLD.value <= field_combo.ISP_TRESHOLD.TRESHOLD.next;
+        end
+    end
+    assign hwif_out.ISP_TRESHOLD.TRESHOLD.value = field_storage.ISP_TRESHOLD.TRESHOLD.value;
     // Field: CSR_ISP.ISP_RESULT.LEVEL
     always_comb begin
         automatic logic [0:0] next_c;
@@ -1293,7 +1316,7 @@ module CSR_ISP (
     logic [31:0] readback_data;
 
     // Assign readback values to a flattened array
-    logic [31:0] readback_array[8];
+    logic [31:0] readback_array[9];
     assign readback_array[0][0:0] = (decoded_reg_strb.ISP_CTRL && !decoded_req_is_wr) ? field_storage.ISP_CTRL.EN.value : '0;
     assign readback_array[0][1:1] = (decoded_reg_strb.ISP_CTRL && !decoded_req_is_wr) ? field_storage.ISP_CTRL.VLD.value : '0;
     assign readback_array[0][2:2] = (decoded_reg_strb.ISP_CTRL && !decoded_req_is_wr) ? hwif_in.ISP_CTRL.S_READY.next : '0;
@@ -1339,10 +1362,13 @@ module CSR_ISP (
     assign readback_array[6][7:0] = (decoded_reg_strb.ISP_PIXELS && !decoded_req_is_wr) ? field_storage.ISP_PIXELS.RED.value : '0;
     assign readback_array[6][15:8] = (decoded_reg_strb.ISP_PIXELS && !decoded_req_is_wr) ? field_storage.ISP_PIXELS.GREEN.value : '0;
     assign readback_array[6][23:16] = (decoded_reg_strb.ISP_PIXELS && !decoded_req_is_wr) ? field_storage.ISP_PIXELS.BLUE.value : '0;
-    assign readback_array[6][31:24] = (decoded_reg_strb.ISP_PIXELS && !decoded_req_is_wr) ? field_storage.ISP_PIXELS.TRESHOLD.value : '0;
-    assign readback_array[7][0:0] = (decoded_reg_strb.ISP_RESULT && !decoded_req_is_wr) ? field_storage.ISP_RESULT.LEVEL.value : '0;
-    assign readback_array[7][1:1] = (decoded_reg_strb.ISP_RESULT && !decoded_req_is_wr) ? field_storage.ISP_RESULT.LEVEL_VLD.value : '0;
-    assign readback_array[7][31:2] = '0;
+    assign readback_array[6][31:24] = '0;
+    assign readback_array[7][0:0] = (decoded_reg_strb.ISP_TRESHOLD && !decoded_req_is_wr) ? field_storage.ISP_TRESHOLD.TRESHOLD_VLD.value : '0;
+    assign readback_array[7][15:1] = '0;
+    assign readback_array[7][31:16] = (decoded_reg_strb.ISP_TRESHOLD && !decoded_req_is_wr) ? field_storage.ISP_TRESHOLD.TRESHOLD.value : '0;
+    assign readback_array[8][0:0] = (decoded_reg_strb.ISP_RESULT && !decoded_req_is_wr) ? field_storage.ISP_RESULT.LEVEL.value : '0;
+    assign readback_array[8][1:1] = (decoded_reg_strb.ISP_RESULT && !decoded_req_is_wr) ? field_storage.ISP_RESULT.LEVEL_VLD.value : '0;
+    assign readback_array[8][31:2] = '0;
 
     // Reduce the array
     always_comb begin
@@ -1350,7 +1376,7 @@ module CSR_ISP (
         readback_done = decoded_req & ~decoded_req_is_wr;
         readback_err = '0;
         readback_data_var = '0;
-        for(int i=0; i<8; i++) readback_data_var |= readback_array[i];
+        for(int i=0; i<9; i++) readback_data_var |= readback_array[i];
         readback_data = readback_data_var;
     end
 

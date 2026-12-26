@@ -1,10 +1,10 @@
 module isp_top #(
   parameter  CONV_SIZE       = 3            ,
-  parameter  LINE_BUFFER_NUM = CONV_SIZE + 1,
   parameter  IMAGE_WIDTH     = 256          ,
   parameter  PIXEL_WIDTH     = 8            ,
   parameter  TRESHOLD_WIDTH  = 16           ,
-  localparam RGB_WIDTH       = PIXEL_WIDTH * 3 + 2
+  localparam RGB_WIDTH       = PIXEL_WIDTH * 3 + 2,
+  localparam LINE_BUFFER_NUM = CONV_SIZE + 1
 ) (
   input  logic                              px_clk_i  ,
   input  logic                              aresetn_i ,
