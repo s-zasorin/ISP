@@ -3,11 +3,11 @@ module isp_recover_reg #(
   localparam MAX_NUM = (WIDTH << 1) - 1
 )
 (
-  input  logic              clk_i    ,
-  input  logic              aresetn_i,
-  input  logic              incr_en_i,
-  input  logic              init_i   ,
-
+  input  logic              clk_i       ,
+  input  logic              aresetn_i   ,
+  input  logic              incr_en_i   ,
+  input  logic              init_i      ,
+  input  logic [WIDTH -1:0] init_value_i,
   output logic [WIDTH -1:0] recover_idx_o
 );
 
@@ -17,7 +17,7 @@ module isp_recover_reg #(
     if (~aresetn_i)
       recover_idx_ff <= WIDTH'(0);
     else if (init_i)
-      recover_idx_ff <= WIDTH'(0);
+      recover_idx_ff <= init_value_i;
     else if (incr_en_i) begin
       if (recover_idx_ff == MAX_NUM)
         recover_idx_ff <= WIDTH'(0);

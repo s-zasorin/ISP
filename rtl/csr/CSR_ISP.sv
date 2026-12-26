@@ -5,7 +5,14 @@ module CSR_ISP (
         input wire clk,
         input wire rst,
 
-        apb3_intf.slave s_apb,
+        input wire s_apb_psel,
+        input wire s_apb_penable,
+        input wire s_apb_pwrite,
+        input wire [5:0] s_apb_paddr,
+        input wire [31:0] s_apb_pwdata,
+        output logic s_apb_pready,
+        output logic [31:0] s_apb_prdata,
+        output logic s_apb_pslverr,
 
         input CSR_ISP_pkg::CSR_ISP__in_t hwif_in,
         output CSR_ISP_pkg::CSR_ISP__out_t hwif_out
@@ -40,12 +47,12 @@ module CSR_ISP (
             cpuif_wr_data <= '0;
         end else begin
             if(~is_active) begin
-                if(s_apb.PSEL) begin
+                if(s_apb_psel) begin
                     is_active <= '1;
                     cpuif_req <= '1;
-                    cpuif_req_is_wr <= s_apb.PWRITE;
-                    cpuif_addr <= {s_apb.PADDR[5:2], 2'b0};
-                    cpuif_wr_data <= s_apb.PWDATA;
+                    cpuif_req_is_wr <= s_apb_pwrite;
+                    cpuif_addr <= {s_apb_paddr[5:2], 2'b0};
+                    cpuif_wr_data <= s_apb_pwdata;
                 end
             end else begin
                 cpuif_req <= '0;
@@ -58,9 +65,9 @@ module CSR_ISP (
     assign cpuif_wr_biten = '1;
 
     // Response
-    assign s_apb.PREADY = cpuif_rd_ack | cpuif_wr_ack;
-    assign s_apb.PRDATA = cpuif_rd_data;
-    assign s_apb.PSLVERR = cpuif_rd_err | cpuif_wr_err;
+    assign s_apb_pready = cpuif_rd_ack | cpuif_wr_ack;
+    assign s_apb_prdata = cpuif_rd_data;
+    assign s_apb_pslverr = cpuif_rd_err | cpuif_wr_err;
 
     logic cpuif_req_masked;
 

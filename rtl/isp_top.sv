@@ -53,7 +53,8 @@ module isp_top #(
   logic [LINE_BUFFER_NUM -1:0]  line_buff_full;
   logic [CONV_SIZE       -1:0]  line_buff_vld_conv_size;
 
-  logic [LINE_IDX_WIDTH  -1:0]  read_counters [CONV_SIZE -1:0];
+  logic [LINE_IDX_WIDTH  -1:0]  read_counters         [CONV_SIZE   -1:0];
+  logic [LINE_IDX_WIDTH  -1:0]  line_buff_recover_idx [RECOVER_NUM -1:0];
 
   // Shift register signals
   logic [CONV_SIZE       -1:0]  shift_reg_valid_out;
@@ -142,6 +143,24 @@ module isp_top #(
     .rd_cnt_o (read_counters)
   );
 
+  generate
+    for (genvar recover_idx = 0; recover_idx < RECOVER_NUM; ++recover_idx) begin
+      logic [LINE_IDX_WIDTH -1:0] init_value;
+      assign init_value = LINE_IDX_WIDTH'(recover_idx) + LINE_IDX_WIDTH'(1);
+
+    isp_recover_reg #(
+      .WIDTH(LINE_IDX_WIDTH)
+    ) i_recover_reg (
+      .clk_i        (px_clk_i                          ),
+      .aresetn_i    (aresetn_i                         ),
+      .incr_en_i    (recover_state                     ),
+      .init_i       (init_state                        ),
+      .init_value_i (init_value                        ),
+      .recover_idx_o(line_buff_recover_idx[recover_idx])
+    );
+    end
+  endgenerate
+
   always_ff @(posedge px_clk_i or negedge aresetn_i)
     if (~aresetn_i)
       conv_lines_filled <= CONV_SIZE'(0);
@@ -174,7 +193,7 @@ module isp_top #(
       logic [RECOVER_NUM -1:0] recover_idx_match ;
 
       for (genvar recover_idx = 0; recover_idx < RECOVER_NUM; ++recover_idx) begin
-        assign recover_idx_match[recover_idx] = (read_counters[recover_idx] == LINE_IDX_WIDTH'(line_buf_idx));
+        assign recover_idx_match[recover_idx] = (line_buff_recover_idx[recover_idx] == LINE_IDX_WIDTH'(line_buf_idx));
       end
 
       assign line_buf_valid_in[line_buf_idx] = rgb_input_valid & line_buf_we[line_buf_idx];
@@ -197,7 +216,7 @@ module isp_top #(
       ) i_line_buf (
         .clk_i     (px_clk_i                        ),
         .arstn_i   (aresetn_i                       ),
-        .restart_i (1'b0                            ),
+        .restart_i (restart_en                      ),
 
         .s_tvalid_i(line_buf_valid_in [line_buf_idx]),
         .s_tready_o(line_buf_ready_out[line_buf_idx]),

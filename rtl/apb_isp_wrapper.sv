@@ -5,7 +5,8 @@ module apb_isp_wrapper #(
   parameter  IMAGE_WIDTH     = -1,
   parameter  TRESHOLD_WIDTH  = -1,
   parameter  WEIGHT_WIDTH    = -1,
-  parameter  CONV_SIZE       = -1
+  parameter  CONV_SIZE       = -1,
+  localparam RGB_WIDTH       = PIXEL_WIDTH * 3 + 2
 )
 (
   input  logic                       px_clk_i       ,
@@ -21,8 +22,6 @@ module apb_isp_wrapper #(
   output logic                       s_apb_pslverr_o
 );
 
-logic output_level;
-
 // CSR wrapper
 logic                       work_enable;
 logic [PIXEL_WIDTH    -1:0] red;
@@ -33,8 +32,6 @@ logic                       hs;
 logic                       vs;
 logic                       rgb_valid;
 logic [PIXEL_WIDTH    -1:0] weights [CONV_SIZE -1:0][CONV_SIZE -1:0];
-logic                       output_level;
-logic                       output_level_valid;
 
 // ISP interface
 logic [RGB_WIDTH -1:0] s_tdata;
@@ -51,6 +48,8 @@ isp_csr_wrapper #(
   .APB_ADDR_WIDTH(APB_ADDR_WIDTH),
   .APB_DATA_WIDTH(APB_DATA_WIDTH),
   .PIXEL_WIDTH   (PIXEL_WIDTH   ),
+  .CONV_SIZE     (CONV_SIZE     ),
+  .TRESHOLD_WIDTH(TRESHOLD_WIDTH),
   .WEIGHT_WIDTH  (WEIGHT_WIDTH  )
 ) i_csr (
   .clk_i              (px_clk_i          ),
@@ -67,8 +66,8 @@ isp_csr_wrapper #(
   .rgb_valid_o        (s_tvalid          ),
   .m_ready_o          (m_tready          ),
   .conv_weights_o     (weights           ),
-  .level_i            (output_level      ),
-  .level_vld_i        (output_level_valid),
+  .level_i            (m_tdata           ),
+  .level_vld_i        (m_tvalid          ),
 
   .s_apb_psel_i       (s_apb_psel_i      ),
   .s_apb_penable_i    (s_apb_penable_i   ),
@@ -89,12 +88,12 @@ isp_top #(
   .px_clk_i     (px_clk_i   ),
   .aresetn_i    (aresetn_i  ),
 
-  .s_valid_i    (s_tvalid   ),
+  .s_tvalid_i   (s_tvalid   ),
   .s_tdata_i    (s_tdata    ),
   .s_tready_o   (s_tready   ),
 
-  .m_valid_o    (m_tvalid   ),
-  .m_ready_i    (m_tready   ),
+  .m_tvalid_o   (m_tvalid   ),
+  .m_tready_i   (m_tready   ),
   .m_tdata_o    (m_tdata    ),
 
   .treshold_i   (treshold   ),

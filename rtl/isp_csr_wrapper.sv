@@ -21,23 +21,30 @@ module isp_csr_wrapper #(
   output logic [APB_DATA_WIDTH -1:0] s_apb_prdata_o     ,
   output logic                       s_apb_pslverr_o    ,
 
-  input  logic                       ready_i            ,
+  input  logic                       s_ready_i          ,
+  input  logic                       level_i            ,
+  input  logic                       level_vld_i        ,
   output logic [PIXEL_WIDTH    -1:0] red_o              ,
   output logic [PIXEL_WIDTH    -1:0] green_o            ,
   output logic [PIXEL_WIDTH    -1:0] blue_o             ,
   output logic                       work_enable_o      ,
   output logic [TRESHOLD_WIDTH -1:0] treshold_o         ,
   output logic                       rgb_valid_o        ,
-  output logic [CONV_HEIGHT    -1:0] line_weight_valid_o,
-  output logic [PIXEL_WIDTH    -1:0] conv_weights_o [CONV_HEIGHT -1:0][CONV_WIDTH -1:0]
+  output logic                       m_ready_o          ,
+  output logic                       hs_o               ,
+  output logic                       vs_o               ,
+  output logic [CONV_SIZE      -1:0] line_weight_valid_o,
+  output logic [PIXEL_WIDTH    -1:0] conv_weights_o [CONV_SIZE -1:0][CONV_SIZE -1:0]
 );
 
 CSR_ISP_pkg::CSR_ISP__in_t  isp_hwif_in;
 CSR_ISP_pkg::CSR_ISP__out_t isp_hwif_out;
-logic [PIXEL_WIDTH    -1:0] conv_weights_extned [CONV_HEIGHT -1:0][CONV_WIDTH -1:0];
+
+logic [PIXEL_WIDTH    -1:0] conv_weights_extned [CONV_SIZE -1:0][CONV_SIZE -1:0];
 logic [TRESHOLD_WIDTH -1:0] treshold;
 logic [TRESHOLD_WIDTH -1:0] shadow_treshold;
 logic                       treshold_vld;
+logic                       rst_n;
 
 isp_reset_sync i_rst_sync (
   .clk_i    (clk_i    ),
@@ -66,7 +73,7 @@ CSR_ISP i_regblock (
 
 // HW read, SW write
 assign work_enable_o = isp_hwif_out.ISP_CTRL.EN.value;
-assign rgb_valid_o   = isp_hwif_out.ISP_CTRL_VLD.value;
+assign rgb_valid_o   = isp_hwif_out.ISP_CTRL.VLD.value;
 assign red_o         = isp_hwif_out.ISP_PIXELS.RED.value;
 assign green_o       = isp_hwif_out.ISP_PIXELS.GREEN.value;
 assign blue_o        = isp_hwif_out.ISP_PIXELS.BLUE.value;
@@ -202,7 +209,7 @@ generate
 
   assign line_weight_valid_o[2] = isp_hwif_out.ISP_LINE_WEIGHT_2.LINE_VALID.value;
 
-  if (CONV_HEIGHT == 5) begin: g_5x5_conv
+  if (CONV_SIZE == 5) begin: g_5x5_conv
     // Line 3
     isp_sign_extend #(
       .SRC_WIDTH(WEIGHT_WIDTH),
@@ -292,8 +299,12 @@ generate
   end: g_5x5_conv
 endgenerate
 
+assign vs_o      = isp_hwif_out.ISP_CTRL.HS.value;
+assign hs_o      = isp_hwif_out.ISP_CTRL.VS.value;
+assign m_ready_o = isp_hwif_out.ISP_CTRL.M_READY.value;
+
 // HW write, SW read
-assign isp_hwif_in.ISP_CTRL.READY.next       = ready_i;
+assign isp_hwif_in.ISP_CTRL.S_READY.next     = s_ready_i;
 assign isp_hwif_in.ISP_RESULT.LEVEL.next     = level_i;
 assign isp_hwif_in.ISP_RESULT.LEVEL_VLD.next = level_vld_i;
 
