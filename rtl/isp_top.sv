@@ -96,7 +96,7 @@ module isp_top #(
   );
 
   assign s_tready_o       = rgb_input_ready && ~init_state;
-  assign rgb_output_ready = |(line_buf_ready_out & line_buf_we);
+  assign rgb_output_ready = |(line_buf_ready_out);
 
   assign red   = rgb_input_data[25:18];
   assign green = rgb_input_data[17:10];
